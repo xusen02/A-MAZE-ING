@@ -19,13 +19,47 @@ class BluePrint:
         return config
 
 
+    @staticmethod
+    def parse_coordinates(value):
+        try:
+            x, y = value.strip().strip("()").split(",")
+            return int(x), int(y)
+        except ValueError:
+            raise ValueError(f"Invalid coordinate format: {value}")
+
+
     def __init__(self):
         config = self.read_config("config.txt")
 
-        self.width = int(config["WIDTH"])
-        self.height = int(config["HEIGHT"])
-        self.entry = tuple(map(int, config["ENTRY"].strip("()").split(",")))
-        self.exit = tuple(map(int, config["EXIT"].strip("()").split(",")))
+        required = [
+            "WIDTH",
+            "HEIGHT",
+            "ENTRY",
+            "EXIT",
+            "OUTPUT_FILE",
+            "PERFECT",
+            "SEED"
+        ]
+
+        for key in required:
+            if key not in config:
+                raise  ValueError(f"Missing {key}")
+
+        try:
+            self.width = int(config["WIDTH"])
+            self.height = int(config["HEIGHT"])
+        except:
+            raise ValueError("'WIDTH' and 'HEIGHT' must be integers")
+
+        if self.width <= 0 or self.height <= 0:
+            raise ValueError(
+                "Have u seen any thing in real life have a"
+                " negative or zero width / height?"
+                )
+
+        self.entry = self.parse_coordinates(config["ENTRY"])
+        self.exit = self.parse_coordinates(config["EXIT"])    
+        
         self.output_file = config["OUTPUT_FILE"]
         self.seed = int(config["SEED"])
         self.maze = []
@@ -41,6 +75,7 @@ class Generate(BluePrint):
 
     def __init__(self):
         super().__init__()
+        self.rng = random.Random(self.seed)
         self.generate()
         self.display()
 
@@ -49,7 +84,6 @@ class Generate(BluePrint):
             [False for x in range(self.width)]
             for y in range(self.height)
         ]
-self.seed = int(config["SEED"])
         stack = [(0, 0)]
         visited[0][0] = True
 
@@ -77,7 +111,7 @@ self.seed = int(config["SEED"])
                     neighbours.append((nx, ny, wall, opposite))
 
             if neighbours:
-                nx, ny, wall, opposite = random.choice(neighbours)
+                nx, ny, wall, opposite = self.rng.choice(neighbours)
 
                 self.maze[y][x] &= ~wall
                 self.maze[ny][nx] &= ~opposite
