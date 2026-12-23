@@ -88,10 +88,10 @@ class Generate(BluePrint):
     def __init__(self):
         super().__init__()
         self.rng = random.Random(self.seed)
+        self.create_42()
         self.generate()
         if not self.perfect:
             self.add_loops()
-        self.create_42()
         self.display()
 
 
@@ -122,7 +122,8 @@ class Generate(BluePrint):
 
                 if (0 <= nx < self.width and
                     0 <= ny < self.height and
-                    not visited[ny][nx]):
+                    not visited[ny][nx] and
+                    (nx, ny) not in self.pattern_cells):
 
                     neighbours.append((nx, ny, wall, opposite))
 
@@ -156,7 +157,9 @@ class Generate(BluePrint):
         start_y = (self.height - pattern_height) // 2
 
         if start_x < 0 or start_y < 0:
-            raise ValueError("Maze is too smail for 42")
+            raise ValueError("Maze is too small for 42")
+
+        self.pattern_cells = set()
 
         for y in range(pattern_height):
             for x in range(pattern_width):
@@ -166,19 +169,11 @@ class Generate(BluePrint):
                     cell_x = start_x + x
                     cell_y = start_y + y
 
+                    self.pattern_cells.add((cell_x, cell_y))
                     self.maze[cell_y][cell_x] = 15
 
-                    if cell_y > 0:
-                        self.maze[cell_y - 1][cell_x] |= 4
-
-                    if cell_x < self.width - 1:
-                        self.maze[cell_y][cell_x + 1] |= 8
-
-                    if cell_y < self.height - 1:
-                        self.maze[cell_y + 1][cell_x] |= 1
-
-                    if cell_x > 0:
-                        self.maze[cell_y][cell_x - 1] |= 2
+        for x, y in self.pattern_cells:
+            assert self.maze[y][x] == 15
 
         
     def has_open_3x3(self):
@@ -194,12 +189,10 @@ class Generate(BluePrint):
                         cell_x = x + dx
                         cell_y = y + dy
 
-                        # Check East walls inside the 3x3 area
                         if dx < 2:
                             if self.maze[cell_y][cell_x] & 2:
                                 open_area = False
 
-                        # Check South walls inside the 3x3 area
                         if dy < 2:
                             if self.maze[cell_y][cell_x] & 4:
                                 open_area = False
@@ -211,16 +204,25 @@ class Generate(BluePrint):
 
 
     def add_loops(self) -> None:
+
         for y in range(self.height):
             for x in range(self.width):
+                if (x, y) in self.pattern_cells:
+                    continue
+
                 if x < self.width - 1:
-                    if self.rng.random() < 0.15:
+                    neighbour = (x + 1, y)
+                    if (neighbour not in self.pattern_cells and
+                        self.rng.random() < 0.15):
                         self.maze[y][x] &= ~2
                         self.maze[y][x + 1] &= ~8
+
                 if y < self.height - 1:
-                    if self.rng.random() < 0.15:
+                    neighbour = (x, y + 1)
+                    if (neighbour not in self.pattern_cells and
+                        self.rng.random() < 0.15):
                         self.maze[y][x] &= ~4
-                        self.maze[y+1][x] &= ~1
+                        self.maze[y + 1][x] &= ~1
 
     
     def display(self) -> None:
@@ -243,8 +245,13 @@ class Generate(BluePrint):
 
                 if (x, y) == self.entry:
                     print(" S ", end="")
+
                 elif (x, y) == self.exit:
                     print(" E ", end="")
+
+                elif (x, y) in self.pattern_cells:
+                    print("###", end="")
+
                 else:
                     print("   ", end="")
 
@@ -353,10 +360,68 @@ class Solver(Generate):
             file.write("\n")
             file.write(self.format_path(path))
 
+    def check_connectivity(self) -> bool:
+
+        queue = deque([self.entry])
+        visited = {self.entry}
+
+        directions = [
+            (0, -1, 1),
+            (1, 0, 2),
+            (0, 1, 4),
+            (-1, 0, 8)
+        ]
+
+        while queue:
+            x, y = queue.popleft()
+
+            for dx, dy, wall in directions:
+
+                nx = x + dx
+                ny = y + dy
+
+                if not (0 <= nx < self.width and
+                        0 <= ny < self.height):
+                    continue
+
+                if self.maze[y][x] & wall:
+                    continue
+
+                neighbour = (nx, ny)
+
+                if neighbour not in visited:
+                    visited.add(neighbour)
+                    queue.append(neighbour)
+
+        disconnected = []
+
+        for y in range(self.height):
+            for x in range(self.width):
+
+                if (x, y) not in self.pattern_cells:
+
+                    if (x, y) not in visited:
+                        disconnected.append((x, y))
+
+        print("Disconnected cells:", disconnected)
+
+        for x, y in disconnected:
+
+            print(f"\nCell ({x}, {y})")
+            print("Wall value:", self.maze[y][x])
+
+            print("North:", bool(self.maze[y][x] & 1))
+            print("East:", bool(self.maze[y][x] & 2))
+            print("South:", bool(self.maze[y][x] & 4))
+            print("West:", bool(self.maze[y][x] & 8))
+
+        return len(disconnected) == 0
+
 
 if __name__ == "__main__":
     try:
         maze = Solver()
+        print("Connected:", maze.check_connectivity())
         path = maze.solve()
         maze.write_maze(path)
 
