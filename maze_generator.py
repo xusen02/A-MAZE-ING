@@ -20,7 +20,7 @@ class BluePrint:
 
 
     @staticmethod
-    def parse_coordinates(value):
+    def parse_coordinates(value) -> int:
         try:
             x, y = value.strip().strip("()").split(",")
             return int(x), int(y)
@@ -52,16 +52,28 @@ class BluePrint:
             raise ValueError("'WIDTH' and 'HEIGHT' must be integers")
 
         if self.width <= 0 or self.height <= 0:
-            raise ValueError(
-                "Have u seen any thing in real life have a"
-                " negative or zero width / height?"
-                )
+            raise ValueError("HEIGHT and WIDTH cannot be negative or 0")
 
         self.entry = self.parse_coordinates(config["ENTRY"])
-        self.exit = self.parse_coordinates(config["EXIT"])    
+        self.exit = self.parse_coordinates(config["EXIT"])
+        
+        for name, (x, y) in [
+            ("ENTRY", self.entry),
+            ("EXIT", self.exit)
+        ]:
+            if not (0 <= x < self.width and 0 <= y < self.height):
+                raise ValueError(f"{name} is outside the maze!")
         
         self.output_file = config["OUTPUT_FILE"]
-        self.seed = int(config["SEED"])
+        if config["PERFECT"].lower() not in ("true", "false"):
+            raise ValueError("PERFECT only accpect true / false")
+        self.perfect = config["PERFECT"].lower() == "true"
+        
+        try:
+            self.seed = int(config["SEED"])
+        except ValueError:
+            raise ValueError("SEED must be integer")
+
         self.maze = []
 
         for y in range(self.height):
@@ -77,9 +89,13 @@ class Generate(BluePrint):
         super().__init__()
         self.rng = random.Random(self.seed)
         self.generate()
+        if not self.perfect:
+            self.add_loops()
+        self.create_42()
         self.display()
 
-    def generate(self):
+
+    def generate(self) -> None:
         visited = [
             [False for x in range(self.width)]
             for y in range(self.height)
@@ -121,13 +137,95 @@ class Generate(BluePrint):
 
             else:
                 stack.pop()
+
+
+    def create_42(self) -> None:
+
+        pattern_42 = [
+            "1010111",
+            "1010001",
+            "1110111",
+            "0010100",
+            "0010111",
+        ]
+
+        pattern_height = len(pattern_42)
+        pattern_width = len(pattern_42[0])
+
+        start_x = (self.width - pattern_width) // 2
+        start_y = (self.height - pattern_height) // 2
+
+        if start_x < 0 or start_y < 0:
+            raise ValueError("Maze is too smail for 42")
+
+        for y in range(pattern_height):
+            for x in range(pattern_width):
+
+                if pattern_42[y][x] == "1":
+
+                    cell_x = start_x + x
+                    cell_y = start_y + y
+
+                    self.maze[cell_y][cell_x] = 15
+
+                    if cell_y > 0:
+                        self.maze[cell_y - 1][cell_x] |= 4
+
+                    if cell_x < self.width - 1:
+                        self.maze[cell_y][cell_x + 1] |= 8
+
+                    if cell_y < self.height - 1:
+                        self.maze[cell_y + 1][cell_x] |= 1
+
+                    if cell_x > 0:
+                        self.maze[cell_y][cell_x - 1] |= 2
+
         
+    def has_open_3x3(self):
+
+        for y in range(self.height - 2):
+            for x in range(self.width - 2):
+
+                open_area = True
+
+                for dy in range(3):
+                    for dx in range(3):
+
+                        cell_x = x + dx
+                        cell_y = y + dy
+
+                        # Check East walls inside the 3x3 area
+                        if dx < 2:
+                            if self.maze[cell_y][cell_x] & 2:
+                                open_area = False
+
+                        # Check South walls inside the 3x3 area
+                        if dy < 2:
+                            if self.maze[cell_y][cell_x] & 4:
+                                open_area = False
+
+                if open_area:
+                    return True
+
+        return False
+
+
+    def add_loops(self) -> None:
+        for y in range(self.height):
+            for x in range(self.width):
+                if x < self.width - 1:
+                    if self.rng.random() < 0.15:
+                        self.maze[y][x] &= ~2
+                        self.maze[y][x + 1] &= ~8
+                if y < self.height - 1:
+                    if self.rng.random() < 0.15:
+                        self.maze[y][x] &= ~4
+                        self.maze[y+1][x] &= ~1
+
     
-    def display(self):
+    def display(self) -> None:
 
         for y in range(self.height):
-
-            # Print North walls
             for x in range(self.width):
                 if self.maze[y][x] & 1:
                     print("+---", end="")
@@ -136,7 +234,6 @@ class Generate(BluePrint):
 
             print("+")
 
-            # Print West walls and cell interior
             for x in range(self.width):
 
                 if self.maze[y][x] & 8:
@@ -151,13 +248,11 @@ class Generate(BluePrint):
                 else:
                     print("   ", end="")
 
-            # Right boundary
             if self.maze[y][self.width - 1] & 2:
                 print("|")
             else:
                 print(" ")
 
-        # Print bottom boundary
         for x in range(self.width):
             if self.maze[self.height - 1][x] & 4:
                 print("+---", end="")
@@ -169,7 +264,7 @@ class Generate(BluePrint):
 
 class Solver(Generate):
 
-    def solve(self):
+    def solve(self) -> None:
 
         queue = deque([self.entry])
 
@@ -231,7 +326,7 @@ class Solver(Generate):
         return path
 
 
-    def format_path(self, path):
+    def format_path(self, path) -> str:
 
         if path is None:
             return "No path found"
@@ -245,7 +340,7 @@ class Solver(Generate):
         )
 
 
-    def write_maze(self, path):
+    def write_maze(self, path) -> None:
         with open(self.output_file, "w") as file:
             for row in self.maze:
                 line = ""
@@ -259,8 +354,12 @@ class Solver(Generate):
             file.write(self.format_path(path))
 
 
-maze = Solver()
+if __name__ == "__main__":
+    try:
+        maze = Solver()
+        path = maze.solve()
+        maze.write_maze(path)
 
-path = maze.solve()
+    except (ValueError) as error:
+        print(f"Error: {error}")
 
-maze.write_maze(path)
