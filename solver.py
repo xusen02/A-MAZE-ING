@@ -13,15 +13,6 @@ class Solver:
         self.pattern_cells = maze.pattern_cells
 
     def solve(self) -> list[str] | None:
-        """
-        Find the shortest path from ENTRY to EXIT
-        using Breadth-First Search (BFS).
-
-        Returns:
-            list[str]: Shortest path using N, E, S, W.
-            None: If no valid path exists.
-        """
-
         # BFS queue
         queue = deque([self.entry])
 
@@ -29,7 +20,6 @@ class Solver:
         # Also acts as the visited set.
         parents = {self.entry: None}
 
-        # dx, dy, wall, opposite wall, direction
         directions = [
             (0, -1, 1, 4, "N"),  # North
             (1, 0, 2, 8, "E"),   # East
@@ -160,10 +150,6 @@ class Solver:
         self,
         path: list[str] | None
     ) -> str:
-        """
-        Format ENTRY, EXIT and shortest path
-        for the output file.
-        """
 
         if path is None:
             path_string = "No path found"
@@ -205,11 +191,6 @@ class Solver:
 
 
     def interactive_display(self, path) -> None:
-        """
-        Display the maze in the terminal and allow
-        the user to show or hide the shortest path.
-        """
-
         show_path = False
 
         while True:
@@ -256,8 +237,6 @@ class Solver:
             path_cells = set(self.get_path_cells(path))
 
         for y in range(self.height):
-
-            # Draw north walls.
             for x in range(self.width):
 
                 if self.maze.maze[y][x] & 1:
@@ -267,7 +246,6 @@ class Solver:
 
             print("+")
 
-            # Draw cells and west walls.
             for x in range(self.width):
 
                 if self.maze.maze[y][x] & 8:
@@ -292,13 +270,11 @@ class Solver:
                 else:
                     print("   ", end="")
 
-            # Draw right boundary.
             if self.maze.maze[y][self.width - 1] & 2:
                 print("|")
             else:
                 print(" ")
 
-        # Draw bottom boundary.
         for x in range(self.width):
 
             if self.maze.maze[self.height - 1][x] & 4:

@@ -226,20 +226,17 @@ class Generate(BluePrint):
 
         self.pattern_cells: set[tuple[int, int]] = set()
 
-        # Small mazes cannot display the complete pattern.
         if (self.width < pattern_width or
                 self.height < pattern_height):
 
             print("Error: Maze is too small to display 42.")
             return
 
-        # Align the middle of the pattern with the maze centre.
         centre_x, centre_y = self.get_centre()
 
         start_x = centre_x - pattern_width // 2
         start_y = centre_y - pattern_height // 2
 
-        # Find all cells belonging to the 42 pattern.
         pattern_cells = set()
 
         for y in range(pattern_height):
@@ -251,13 +248,11 @@ class Generate(BluePrint):
 
                     pattern_cells.add((cell_x, cell_y))
 
-        # The centre must not belong to the closed pattern.
         if self.get_centre() in pattern_cells:
             raise ValueError(
                 "The 42 pattern overlaps the maze centre."
             )
 
-        # Entry and exit must remain playable cells.
         if self.entry in pattern_cells:
             raise ValueError(
                 "ENTRY overlaps the 42 pattern."
@@ -268,15 +263,12 @@ class Generate(BluePrint):
                 "EXIT overlaps the 42 pattern."
             )
 
-        # Save the pattern cells only after validation.
         self.pattern_cells = pattern_cells
 
-        # Completely close every pattern cell.
         for x, y in self.pattern_cells:
             self.maze[y][x] = 15
     
     def get_degree(self, x: int, y: int) -> int:
-        """Count the number of open passages around a cell."""
 
         directions = [
             (0, -1, 1),
@@ -303,7 +295,6 @@ class Generate(BluePrint):
         return degree
 
     def has_open_3x3(self) -> bool:
-        """Check whether a fully open 3x3 area exists."""
 
         for y in range(self.height - 2):
             for x in range(self.width - 2):
@@ -347,7 +338,6 @@ class Generate(BluePrint):
         wall: int,
         opposite: int
     ) -> bool:
-        """Open a shared wall if it does not create a 3x3 open area."""
 
         if self.maze[y][x] & wall == 0:
             return False
@@ -369,7 +359,6 @@ class Generate(BluePrint):
         x: int,
         y: int
     ) -> list:
-        """Find neighbouring cells separated by closed walls."""
 
         directions = [
             (0, -1, 1, 4),
@@ -403,7 +392,6 @@ class Generate(BluePrint):
         return self.width // 2, self.height // 2
 
     def count_dead_ends(self) -> int:
-        """Count cells with exactly one open passage."""
 
         dead_ends = 0
 
@@ -419,7 +407,6 @@ class Generate(BluePrint):
         return dead_ends
 
     def count_loops(self) -> int:
-        """Calculate the number of independent cycles."""
 
         edges = 0
         vertices = 0
@@ -432,22 +419,18 @@ class Generate(BluePrint):
 
                 vertices += 1
 
-                # Count each horizontal edge once.
                 if x < self.width - 1:
                     if (self.maze[y][x] & 2) == 0:
                         edges += 1
 
-                # Count each vertical edge once.
                 if y < self.height - 1:
                     if (self.maze[y][x] & 4) == 0:
                         edges += 1
 
-        # The maze is connected, so cycle rank = E - V + 1.
         return edges - vertices + 1
 
 
     def add_loops(self) -> None:
-        """Create a connected playable maze with alternative routes."""
 
         # Stage 1: Important corridors.
         important_cells = [
@@ -507,8 +490,6 @@ class Generate(BluePrint):
 
             for x, y in dead_ends:
 
-                # Another connection may already have
-                # removed this dead end.
                 if self.get_degree(x, y) != 1:
                     continue
 
@@ -522,11 +503,9 @@ class Generate(BluePrint):
                         changed = True
                         break
 
-            # Stop if no valid wall can be opened.
             if not changed:
                 break
 
-        # Stage 3: Guarantee at least two independent loops.
         candidates = []
 
         for y in range(self.height):
@@ -535,7 +514,6 @@ class Generate(BluePrint):
                 if (x, y) in self.pattern_cells:
                     continue
 
-                # Check right neighbour.
                 if x + 1 < self.width:
                     if (x + 1, y) not in self.pattern_cells:
                         if self.maze[y][x] & 2:
@@ -543,7 +521,7 @@ class Generate(BluePrint):
                                 (x, y, x + 1, y, 2, 8)
                             )
 
-                # Check bottom neighbour.
+ 
                 if y + 1 < self.height:
                     if (x, y + 1) not in self.pattern_cells:
                         if self.maze[y][x] & 4:
@@ -614,9 +592,7 @@ class Generate(BluePrint):
         print("+")
 
     def validate_pattern_and_centre(self) -> None:
-        """Verify the 42 pattern and centre corridor."""
 
-        # Check that every 42 cell is completely closed.
         for x, y in self.pattern_cells:
 
             if self.maze[y][x] != 15:
@@ -627,7 +603,6 @@ class Generate(BluePrint):
         centre = self.get_centre()
         centre_x, centre_y = centre
 
-        # The centre cannot be part of the 42 pattern.
         if centre in self.pattern_cells:
             raise RuntimeError(
                 "Maze centre is inside the 42 pattern."
@@ -638,62 +613,13 @@ class Generate(BluePrint):
             centre_y
         )
 
-        # Perfect maze: centre must be reachable.
         if centre_degree < 1:
             raise RuntimeError(
                 f"Centre {centre} is inaccessible."
             )
 
-        # Non-perfect maze: centre must be an open corridor.
         if not self.perfect and centre_degree < 2:
             raise RuntimeError(
                 f"Centre {centre} has fewer than "
                 "two open passages."
             )
-
-    def check_requirements(self) -> None:
-        """Print the 42 pattern and centre validation results."""
-
-        centre_x, centre_y = self.get_centre()
-
-        print("\n===== MAZE VALIDATION =====")
-
-        print("Maze size:", self.width, "x", self.height)
-
-        print("Perfect maze:", self.perfect)
-
-        print("42 pattern cells:", len(self.pattern_cells))
-
-        print(
-            "42 completely closed:",
-            all(
-                self.maze[y][x] == 15
-                for x, y in self.pattern_cells
-            )
-        )
-
-        print("Centre:", self.get_centre())
-
-        print(
-            "Centre is not pattern:",
-            self.get_centre() not in self.pattern_cells
-        )
-
-        print(
-            "Centre degree:",
-            self.get_degree(centre_x, centre_y)
-        )
-
-        print(
-            "Centre reachable:",
-            self.get_degree(centre_x, centre_y) >= 1
-        )
-
-        if not self.perfect:
-            print("Independent loops:", self.count_loops())
-
-            print("Dead ends:", self.count_dead_ends())
-
-            print("3x3 open area:", self.has_open_3x3())
-
-        print("===========================")
