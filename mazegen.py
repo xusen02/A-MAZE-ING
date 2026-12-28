@@ -85,8 +85,12 @@ class BluePrint:
 
 class Generate(BluePrint):
 
-    def __init__(self, config_file: str):
+    def __init__(self, config_file, seed=None):
+
         super().__init__(config_file)
+
+        if seed is not None:
+            self.seed = seed
 
         self.rng = random.Random(self.seed)
 

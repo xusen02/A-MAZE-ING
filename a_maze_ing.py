@@ -1,6 +1,38 @@
+import random
 import sys
 from mazegen import Generate
 from solver import Solver
+from maze_display import MazeDisplay
+
+
+def create_new_maze(config_file):
+    """
+    Generate a new maze with a random seed,
+    solve it and update the output file.
+    """
+
+    # Generate a different random seed.
+    new_seed = random.SystemRandom().randrange(
+        2 ** 32
+    )
+
+    # Create a completely new maze object.
+    maze = Generate(
+        config_file,
+        seed=new_seed
+    )
+
+    # Find the shortest path using BFS.
+    solver = Solver(maze)
+
+    path = solver.solve()
+
+    # Update the output file.
+    solver.write_maze(path)
+
+    print(f"New seed: {new_seed}")
+
+    return maze, path
 
 
 def main() -> None:
@@ -20,15 +52,15 @@ def main() -> None:
 
     solver.write_maze(path)
 
-    print(f"\nMaze saved to: {maze.output_file}")
+    display = MazeDisplay(
+        maze,
+        path,
+        regenerate_callback=lambda: create_new_maze(
+            config_file
+        )
+    )
 
-    if path is None:
-        print("No valid path found.")
-    else:
-        print("Shortest path:", "".join(path))
-        print("Shortest distance:", len(path), "steps")
-
-    solver.interactive_display(path)
+    display.run()
 
 
 if __name__ == "__main__":
