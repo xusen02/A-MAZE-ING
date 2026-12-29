@@ -549,8 +549,6 @@ class MazeGenerator(BluePrint):
             )
 
 
-<<<<<<< HEAD
-=======
     def display(self) -> None:
         for y in range(self.height):
             for x in range(self.width):
@@ -595,7 +593,7 @@ class MazeGenerator(BluePrint):
 
         print("+")
 
->>>>>>> origin/main
+
     def validate_pattern_and_centre(self) -> None:
 
         for x, y in self.pattern_cells:

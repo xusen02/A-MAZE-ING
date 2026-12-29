@@ -220,8 +220,6 @@ class Solver:
             else:
 
                 print("Invalid choice")
-<<<<<<< HEAD
-=======
 
 
     def display_solution(
@@ -285,4 +283,3 @@ class Solver:
                 print("+   ", end="")
 
         print("+")
->>>>>>> origin/main
