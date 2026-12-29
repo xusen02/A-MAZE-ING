@@ -240,7 +240,7 @@ class Solver:
             for x in range(self.width):
 
                 if self.maze.maze[y][x] & 1:
-                    print("+---", end="")
+                    print("+━━━", end="")
                 else:
                     print("+   ", end="")
 
@@ -262,10 +262,10 @@ class Solver:
                     print(" E ", end="")
 
                 elif cell in self.pattern_cells:
-                    print("###", end="")
+                    print("⬜⬜⬜", end="")
 
                 elif cell in path_cells:
-                    print(" . ", end="")
+                    print(" ◻ ", end="")
 
                 else:
                     print("   ", end="")
@@ -278,7 +278,7 @@ class Solver:
         for x in range(self.width):
 
             if self.maze.maze[self.height - 1][x] & 4:
-                print("+---", end="")
+                print("+━━━", end="")
             else:
                 print("+   ", end="")
 

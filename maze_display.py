@@ -26,7 +26,7 @@ class MazeDisplay:
 
         self.clock = pygame.time.Clock()
 
-        # Fonts
+
         self.title_font = pygame.font.SysFont(
             "arial", 32, bold=True
         )
@@ -35,7 +35,6 @@ class MazeDisplay:
             "arial", 18
         )
 
-        # Colours
         self.background_color = (25, 28, 35)
         self.panel_color = (40, 44, 55)
         self.text_color = (255, 255, 255)
@@ -45,7 +44,6 @@ class MazeDisplay:
         self.path_color = (255, 215, 0)
         self.pattern_color = (100, 105, 120)
 
-        # Available wall colours
         self.wall_colors = [
             (255, 255, 255),  # White
             (52, 152, 219),   # Blue
@@ -434,10 +432,6 @@ class MazeDisplay:
 
 
     def change_color(self) -> None:
-        """
-        Cycle through the available wall colours.
-        """
-
         self.color_index = (
             self.color_index + 1
         ) % len(self.wall_colors)
@@ -498,13 +492,10 @@ class MazeDisplay:
 
     def handle_events(self) -> None:
         for event in pygame.event.get():
-
-            # Close window using the X button.
             if event.type == pygame.QUIT:
 
                 self.running = False
 
-            # Mouse button clicks.
             elif event.type == pygame.MOUSEBUTTONDOWN:
 
                 if event.button == 1:
@@ -515,7 +506,6 @@ class MazeDisplay:
 
                             self.handle_button(action)
 
-            # Keyboard shortcuts.
             elif event.type == pygame.KEYDOWN:
 
                 if event.key == pygame.K_1:
@@ -540,9 +530,6 @@ class MazeDisplay:
 
 
     def draw(self) -> None:
-        """
-        Draw the entire application window.
-        """
 
         self.screen.fill(self.background_color)
 
@@ -560,9 +547,6 @@ class MazeDisplay:
 
 
     def run(self) -> None:
-        """
-        Main Pygame event loop.
-        """
 
         while self.running:
 

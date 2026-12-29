@@ -1,6 +1,6 @@
 import random
 import sys
-from mazegen import Generate
+from mazegen import MazeGenerator
 from solver import Solver
 from maze_display import MazeDisplay
 
