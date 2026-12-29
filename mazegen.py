@@ -551,50 +551,6 @@ class Generate(BluePrint):
             )
 
 
-    def display(self) -> None:
-        for y in range(self.height):
-            for x in range(self.width):
-                if self.maze[y][x] & 1:
-                    print("+---", end="")
-                else:
-                    print("+   ", end="")
-
-            print("+")
-
-            for x in range(self.width):
-                if self.maze[y][x] & 8:
-                    print("|", end="")
-                else:
-                    print(" ", end="")
-
-                if (x, y) == self.entry:
-                    print(" S ", end="")
-
-                elif (x, y) == self.exit:
-                    print(" E ", end="")
-
-                elif (x, y) in self.pattern_cells:
-                    print("###", end="")
-
-                elif (x, y) == self.get_centre():
-                    print(" C ", end="")
-
-                else:
-                    print("   ", end="")
-
-            if self.maze[y][self.width - 1] & 2:
-                print("|")
-            else:
-                print(" ")
-
-        for x in range(self.width):
-            if self.maze[self.height - 1][x] & 4:
-                print("+---", end="")
-            else:
-                print("+   ", end="")
-
-        print("+")
-
     def validate_pattern_and_centre(self) -> None:
 
         for x, y in self.pattern_cells:

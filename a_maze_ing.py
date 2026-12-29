@@ -1,33 +1,29 @@
+
 import random
 import sys
+
 from mazegen import Generate
 from solver import Solver
-from maze_display import MazeDisplay
+from render import MazeDisplay
 
 
 def create_new_maze(config_file):
-    """
-    Generate a new maze with a random seed,
-    solve it and update the output file.
-    """
 
-    # Generate a different random seed.
-    new_seed = random.SystemRandom().randrange(
-        2 ** 32
-    )
+    # Generate a new random seed.
+    new_seed = random.SystemRandom().randrange(2 ** 32)
 
-    # Create a completely new maze object.
+    # Generate a new maze.
     maze = Generate(
         config_file,
         seed=new_seed
     )
 
-    # Find the shortest path using BFS.
+    # Solve the maze using BFS.
     solver = Solver(maze)
 
     path = solver.solve()
 
-    # Update the output file.
+    # Update maze.txt.
     solver.write_maze(path)
 
     print(f"New seed: {new_seed}")
@@ -35,7 +31,8 @@ def create_new_maze(config_file):
     return maze, path
 
 
-def main() -> None:
+def main():
+
     if len(sys.argv) != 2:
         raise ValueError(
             "Usage: python3 a_maze_ing.py config.txt"
@@ -43,15 +40,18 @@ def main() -> None:
 
     config_file = sys.argv[1]
 
-
+    # Generate the initial maze using config.txt seed.
     maze = Generate(config_file)
 
+    # Find shortest path.
     solver = Solver(maze)
 
     path = solver.solve()
 
+    # Save maze and solution.
     solver.write_maze(path)
 
+    # Start interactive terminal display.
     display = MazeDisplay(
         maze,
         path,
@@ -64,9 +64,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+
     try:
         main()
 
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, RuntimeError) as error:
+
         print(f"Error: {error}")
         sys.exit(1)
