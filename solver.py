@@ -220,3 +220,69 @@ class Solver:
             else:
 
                 print("Invalid choice")
+<<<<<<< HEAD
+=======
+
+
+    def display_solution(
+        self,
+        path,
+        show_path: bool = True
+    ) -> None:
+        """
+        Display the maze with an optional shortest path.
+        """
+
+        path_cells = set()
+
+        if show_path:
+            path_cells = set(self.get_path_cells(path))
+
+        for y in range(self.height):
+            for x in range(self.width):
+
+                if self.maze.maze[y][x] & 1:
+                    print("+━━━", end="")
+                else:
+                    print("+   ", end="")
+
+            print("+")
+
+            for x in range(self.width):
+
+                if self.maze.maze[y][x] & 8:
+                    print("|", end="")
+                else:
+                    print(" ", end="")
+
+                cell = (x, y)
+
+                if cell == self.entry:
+                    print(" S ", end="")
+
+                elif cell == self.exit:
+                    print(" E ", end="")
+
+                elif cell in self.pattern_cells:
+                    print("⬜⬜⬜", end="")
+
+                elif cell in path_cells:
+                    print(" ◻ ", end="")
+
+                else:
+                    print("   ", end="")
+
+            if self.maze.maze[y][self.width - 1] & 2:
+                print("|")
+            else:
+                print(" ")
+
+        for x in range(self.width):
+
+            if self.maze.maze[self.height - 1][x] & 4:
+                print("+━━━", end="")
+            else:
+                print("+   ", end="")
+
+        print("+")
+>>>>>>> origin/main

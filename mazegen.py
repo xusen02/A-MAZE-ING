@@ -83,7 +83,7 @@ class BluePrint:
         ]
 
 
-class Generate(BluePrint):
+class MazeGenerator(BluePrint):
 
     def __init__(self, config_file, seed=None):
 
@@ -435,8 +435,6 @@ class Generate(BluePrint):
 
 
     def add_loops(self) -> None:
-
-        # Stage 1: Important corridors.
         important_cells = [
             (0, 0),
             (self.width - 1, 0),
@@ -471,7 +469,7 @@ class Generate(BluePrint):
                         f"Cannot create enough passages at ({x}, {y})."
                     )
 
-        # Stage 2: Reduce dead ends.
+        # Reduce dead ends.
         while True:
 
             dead_ends = []
@@ -551,6 +549,53 @@ class Generate(BluePrint):
             )
 
 
+<<<<<<< HEAD
+=======
+    def display(self) -> None:
+        for y in range(self.height):
+            for x in range(self.width):
+                if self.maze[y][x] & 1:
+                    print("+━━━", end="")
+                else:
+                    print("+   ", end="")
+
+            print("+")
+
+            for x in range(self.width):
+                if self.maze[y][x] & 8:
+                    print("|", end="")
+                else:
+                    print(" ", end="")
+
+                if (x, y) == self.entry:
+                    print(" S ", end="")
+
+                elif (x, y) == self.exit:
+                    print(" E ", end="")
+
+                elif (x, y) in self.pattern_cells:
+                    print("⬜⬜⬜", end="")
+
+                elif (x, y) == self.get_centre():
+                    print(" C ", end="")
+
+                else:
+                    print("   ", end="")
+
+            if self.maze[y][self.width - 1] & 2:
+                print("|")
+            else:
+                print(" ")
+
+        for x in range(self.width):
+            if self.maze[self.height - 1][x] & 4:
+                print("+━━━", end="")
+            else:
+                print("+   ", end="")
+
+        print("+")
+
+>>>>>>> origin/main
     def validate_pattern_and_centre(self) -> None:
 
         for x, y in self.pattern_cells:

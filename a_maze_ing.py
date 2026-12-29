@@ -1,8 +1,12 @@
 
 import random
 import sys
+<<<<<<< HEAD
 
 from mazegen import Generate
+=======
+from mazegen import MazeGenerator
+>>>>>>> origin/main
 from solver import Solver
 from render import MazeDisplay
 
