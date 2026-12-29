@@ -1,7 +1,7 @@
 
 import random
 import sys
-from mazegen import MazeGenerator
+
 from mazegen import Generate
 from solver import Solver
 from render import MazeDisplay
