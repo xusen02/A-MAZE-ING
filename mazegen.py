@@ -102,7 +102,6 @@ class Generate(BluePrint):
 
         self.validate_pattern_and_centre()
 
-
     def get_reachable_cells(self, start: tuple[int, int]) -> set:
         directions = [
             (0, -1),
@@ -271,7 +270,7 @@ class Generate(BluePrint):
 
         for x, y in self.pattern_cells:
             self.maze[y][x] = 15
-    
+
     def get_degree(self, x: int, y: int) -> int:
 
         directions = [
@@ -433,7 +432,6 @@ class Generate(BluePrint):
 
         return edges - vertices + 1
 
-
     def add_loops(self) -> None:
 
         # Stage 1: Important corridors.
@@ -525,7 +523,6 @@ class Generate(BluePrint):
                                 (x, y, x + 1, y, 2, 8)
                             )
 
- 
                 if y + 1 < self.height:
                     if (x, y + 1) not in self.pattern_cells:
                         if self.maze[y][x] & 4:
@@ -549,7 +546,6 @@ class Generate(BluePrint):
                 "Cannot create at least two independent loops "
                 "without violating the 3x3 restriction."
             )
-
 
     def validate_pattern_and_centre(self) -> None:
 

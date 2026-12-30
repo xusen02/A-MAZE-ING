@@ -139,7 +139,6 @@ class MazeDisplay:
                     self.color_index + 1
                 ) % len(self.COLORS)
 
-
             elif choice == "4":
 
                 print("\nExiting maze...")

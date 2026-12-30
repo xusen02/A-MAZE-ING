@@ -1,9 +1,15 @@
 from collections import deque
+from typing import TypeAlias
+
+
+Cell: TypeAlias = tuple[int, int]
+ParentInfo: TypeAlias = tuple[Cell, str]
+Parents: TypeAlias = dict[Cell, ParentInfo | None]
 
 
 class Solver:
 
-    def __init__(self, maze):
+    def __init__(self, maze: ) -> None:
         self.maze = maze
 
         self.entry = maze.entry
@@ -18,7 +24,7 @@ class Solver:
 
         # Store each cell's previous cell and direction.
         # Also acts as the visited set.
-        parents = {self.entry: None}
+        parents: Parents = {self.entry: None}
 
         directions = [
             (0, -1, 1, 4, "N"),  # North
@@ -80,10 +86,9 @@ class Solver:
         # No valid path exists.
         return None
 
-
     def reconstruct_path(
         self,
-        parents
+        parents: Parents
     ) -> list[str]:
         """
         Reconstruct the shortest path by walking backwards
@@ -106,7 +111,6 @@ class Solver:
         path.reverse()
 
         return path
-
 
     def get_path_cells(
         self,
@@ -145,7 +149,6 @@ class Solver:
 
         return cells
 
-
     def format_path(
         self,
         path: list[str] | None
@@ -161,7 +164,6 @@ class Solver:
             f"{self.exit[0]},{self.exit[1]}\n"
             f"{path_string}\n"
         )
-
 
     def write_maze(
         self,
@@ -189,8 +191,7 @@ class Solver:
 
             file.write(self.format_path(path))
 
-
-    def interactive_display(self, path) -> None:
+    def interactive_display(self, path: list[str] | None) -> None:
         show_path = False
 
         while True:
